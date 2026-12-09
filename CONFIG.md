@@ -126,6 +126,18 @@ Acts as a attachment server for files from Nationella geodataplattformen (NGP). 
 
     	query - A string with JSON to specify the query on which a detailed plan is searched for and specify where to inject identifier in the query between two $ characters, f.e. '{"feature.typ": {"eq": "detaljplan"}, "detaljplan.beteckning": {"eq": "$planid$"}, "detaljplan.status": {"in": ["laga kraft"]}}'.
 
+- MapState - stores the map state for Origo's sharemap with storeMethod 'saveStateToServer', at /mapstate. POST /mapstate saves a map state and answers with its id, GET /mapstate/<id> returns it. Only map states with Origo's shape are accepted (routes/mapstateschema.js): layers, center, zoom, legend, feature, pin, map and controls.draw/controls.measure, plus keys that plugins add. Anything else gets 400. What is read back is always sent as JSON.
+
+    	storagePath - the directory for the saved map states.
+
+    	extraKeys - top-level keys that plugins add to the map state with addParamsToGetMapState. Default ['origofilteretuna']. A plugin whose key is missing here gets 400 when the map is shared, and the error names the key.
+
+    	maxSize - the largest map state in bytes. Default 102400 (100 kB). A larger map state gets 413.
+
+    	saveLimit - how often an IP address may save, { max, windowMinutes }. Default { max: 30, windowMinutes: 15 }. Above that the answer is 429. Opening map states isn't limited.
+
+    	maxAgeDays - removes map states that haven't been opened in this many days, checked once a day. Opening a map state counts as new. Default 0 (never removed).
+
 - Attachment - stores attachments for features in layers as files, at /origoserver/attachment/. Only enabled when attachment exists in config.js.
 
     	filepath - the directory for the files. They are stored as <filepath>/<layer>/<object>/<group>/<file name>.
@@ -141,3 +153,7 @@ Acts as a attachment server for files from Nationella geodataplattformen (NGP). 
     	allowed_origins - with require_login: the addresses (Origin) that may upload and delete, e.g. ['https://karta.sundsvall.se']. The session cookie is sent with requests from other sites too, so other origins are refused. Default the same address as the server (Host or X-Forwarded-Host).
 
     	inlineExtensions - the file extensions that open in the browser. Everything else is sent as a download, and all files are sent with nosniff and a sandbox Content-Security-Policy. Default jpg, jpeg, png, gif, webp, bmp. Don't add svg or html, since they can run scripts.
+
+    	layers - the layers that may have attachments, e.g. ['my_layer']. Uploading and deleting in other layers gets 404. Without layers every layer is allowed and a warning is logged at startup.
+
+    	uploadLimit - without require_login: how many files an IP address may upload, { max, windowMinutes }. Default { max: 100, windowMinutes: 15 }. Above that the answer is 429.

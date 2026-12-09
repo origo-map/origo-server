@@ -14,6 +14,7 @@ const {
 } = require("./attachments");
 const multer = require("multer");
 const createRequireWrite = require("./requireWrite");
+const { allowedLayers, createLayerCheck, createUploadLimiter } = require("./limitWrite");
 const getUuid = require("uuid-by-string");
 const attachmentRouter = express.Router();
 
@@ -42,6 +43,13 @@ if (conf["attachment"]) {
 
 // Uploading and deleting can require login, see requireWrite.js. Reading is always open.
 const requireWrite = createRequireWrite(configOptions);
+// Only layers that have attachments, and without login a limit per IP address, see limitWrite.js.
+const requireLayer = createLayerCheck(configOptions);
+const limitUploads = createUploadLimiter(configOptions, conf);
+if (configOptions.require_login !== true) {
+  console.warn("attachment: anyone can upload and delete attachments (require_login is not true)"
+    + (allowedLayers(configOptions) ? "" : " in any layer (layers is not set)"));
+}
 
 attachmentRouter.get("/:layer/:object/attachments/", listAttachments);
 attachmentRouter.get("/:layer/attachments/", listAllAttachments);
@@ -51,10 +59,10 @@ attachmentRouter.get("/:layer/:object/attachments/:id", fetchDoc);
 attachmentRouter.get("/:layer/:object/deleteAttachments/", (req, res) => {
   res.status(405).set("Allow", "POST").json({ error: "Ta bort bilagor med POST" });
 });
-attachmentRouter.post("/:layer/:object/deleteAllAttachments/", requireWrite, deleteAllAttachments);
-attachmentRouter.post("/:layer/:object/deleteAttachments/", requireWrite, deleteAttachments);
+attachmentRouter.post("/:layer/:object/deleteAllAttachments/", requireLayer, requireWrite, deleteAllAttachments);
+attachmentRouter.post("/:layer/:object/deleteAttachments/", requireLayer, requireWrite, deleteAttachments);
 // requireWrite before the upload, so a file from someone who may not upload isn't read at all.
-attachmentRouter.post("/:layer/:object/addAttachment", requireWrite, uploadFile, function (req, res, next) {
+attachmentRouter.post("/:layer/:object/addAttachment", requireLayer, requireWrite, limitUploads, uploadFile, function (req, res, next) {
   let dir, fileName, base;
   try {
     dir = safeJoin(configOptions.filepath, req.params.layer, req.params.object, req.body.group);

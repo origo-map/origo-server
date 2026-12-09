@@ -222,9 +222,13 @@ module.exports = {
     scope: 'am_application_scope default',
     query: '{"feature.typ": {"eq": "detaljplan"}, "detaljplan.objektidentitet": {"eq": "$planid$"}, "detaljplan.status": {"in": ["laga kraft"]}}'
   },
-  attachment: {
-    filepath: "C:\\attachment\\"
-  },
+  // Attachments for features in layers, at /origoserver/attachment/. Only enabled when attachment
+  // exists. See CONFIG.md for all options.
+  // attachment: {
+  //   filepath: "C:\\attachment\\",
+  //   layers: ['my_layer'], // the layers that may have attachments
+  //   uploadLimit: { max: 100, windowMinutes: 15 } // uploads per IP address without require_login
+  // },
   behindProxy: {
     trustProxy: false, // Configure express for use behind proxy. If true, the client’s IP address is understood as the left-most entry in the X-Forwarded-For header (should generally be avoided in production). For other options, see https://expressjs.com/en/guide/behind-proxies.html.
     trimForwardedPorts: false // When trusting a source IP forwarded by a proxy, remove port numbers. Otherwise a client may bypass the rate-limiter by changing its port number.
