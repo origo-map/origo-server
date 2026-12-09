@@ -12,6 +12,7 @@
     "start": "node app.js",
     "test:attachment": "node --test handlers/attachment/test/*.test.js",
     "test:auth": "node --test handlers/auth/test/*.test.js",
+    "test:lmsearchplacename": "node --test handlers/test/lmsearchplacename.test.js",
     "test:overpass": "node --test lib/test/osmtogeojson.test.js handlers/test/overpass.test.js"
   },
   "dependencies": {
