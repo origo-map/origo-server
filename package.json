@@ -12,6 +12,7 @@
     "start": "node app.js",
     "test:attachment": "node --test handlers/attachment/test/*.test.js",
     "test:auth": "node --test handlers/auth/test/*.test.js",
+    "test:excelcreator": "node --test handlers/test/excelcreator.test.js",
     "test:mapstate": "node --test routes/test/mapstate.test.js"
   },
   "dependencies": {
