@@ -23,13 +23,14 @@ const getOpenidClient = async () => {
   const issuer = await Issuer.discover(conf.auth.openidIssuer);
   endpoints = {
     token_endpoint: issuer.token_endpoint,
-    userinfo_endpoint: issuer.userinfo_endpoint
+    userinfo_endpoint: issuer.userinfo_endpoint,
+    jwks_uri: issuer.jwks_uri
   };
   console.log('openid discovery done', { issuer: issuer.issuer, ...endpoints });
   client = new issuer.Client({
     client_id: conf.auth.client_id,
     client_secret: conf.auth.client_secret,
-    redirect_uris: [conf.auth.redirect_uri],
+    redirect_uris: [conf.auth.redirect_uri, conf.auth.callback_uri].filter(Boolean),
     response_types: ['code'],
     grant_types: conf.auth.grant_types ?? ['authorization_code', 'refresh_token']
   });

@@ -1,5 +1,6 @@
 const openidIssuer = require('./openidIssuer');
 const conf = require('../../conf/config');
+const { useIdToken, userinfoFromTokenSet } = require('./userinfo');
 
 module.exports = async function access_token(req, res) {
   // Which endpoint the current call goes to, for the log if it fails.
@@ -27,8 +28,8 @@ module.exports = async function access_token(req, res) {
       res.status(400).send('Bad Request: Neither code nor refresh token found.');
     }
     if (token_set !== null) {
-      endpoint = 'userinfo_endpoint';
-      const user_info = await client.userinfo(token_set.access_token);
+      if (!useIdToken()) endpoint = 'userinfo_endpoint';
+      const user_info = await userinfoFromTokenSet(client, token_set);
       req.session.userinfo = user_info;
       req.session.loggedInUser = user_info.sub;
       res.json({
