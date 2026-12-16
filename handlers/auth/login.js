@@ -24,6 +24,9 @@ async function login(req, res) {
   }
   try {
     const client = await openidIssuer.getOpenidClient();
+    // A new session for each login, so that nothing from an earlier session follows along.
+    // The callback starts yet another one once the user is logged in.
+    await new Promise((resolve, reject) => req.session.regenerate((err) => (err ? reject(err) : resolve())));
     const code_verifier = generators.codeVerifier();
     req.session.oidc_state = generators.state();
     req.session.oidc_nonce = generators.nonce();

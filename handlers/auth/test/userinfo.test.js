@@ -181,10 +181,12 @@ const loginState = () => ({
   oidc_state: 'st', oidc_nonce: 'n', code_verifier: 'cv', returnTo: '/map'
 });
 
-test('/login keeps state, nonce and code verifier in the session and uses PKCE', async () => {
-  const req = { ...fakeSession(), query: { returnTo: '/map?x=1' } };
+test('/login starts a new session and keeps state, nonce and code verifier in it, with PKCE', async () => {
+  const req = Object.assign(fakeSession({ userinfo: { sub: 'earlier' } }), { query: { returnTo: '/map?x=1' } });
   const res = fakeRes();
   await login(req, res);
+  assert.ok(req.regenerated);
+  assert.equal(req.session.userinfo, undefined);
   const url = new URL(res.redirectedTo);
   assert.equal(url.searchParams.get('redirect_uri'), conf.auth.callback_uri);
   assert.equal(url.searchParams.get('state'), req.session.oidc_state);
