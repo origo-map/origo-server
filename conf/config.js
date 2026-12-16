@@ -200,6 +200,9 @@ module.exports = {
     client_id: 'xxxxx',
     client_secret: process.env.AUTH_CLIENT_SECRET,
     display_name: 'samaccountname',
+    // user_info_source: 'id_token',
+    // bearer_audience: 'api://xxxxx',
+    // callback_uri: 'https://www.mymap.se/origoserver/auth/callback',
     clients: {
       my_client: 'https://www.myclient.se',
       my_other_client: 'https://www.myotherclient.com'

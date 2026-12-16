@@ -92,6 +92,12 @@ An openID connect provider is required for this to work.
 
     	display_name - attribute from user-information displayed in the user menu (Origo with oidc-plugin).
 
+    	user_info_source - where the user's claims are read from. 'userinfo_endpoint' (default) fetches them from the userinfo endpoint of the openID provider. 'id_token' reads them from the id token instead, which saves one call per login and works with providers without a userinfo endpoint, f.e. Microsoft Entra ID. display_name and username_claim then refer to claims in the id token. With 'id_token' an access token sent as Bearer is not sent to the provider but checked locally: it must be a JWT signed by the provider (keys from its jwks_uri), with the provider as issuer and bearer_audience as audience. 'openid' must be included in scope.
+
+    	bearer_audience - the audience (aud) required in Bearer tokens when user_info_source is 'id_token', a string or a list. Default client_id. With Microsoft Entra ID, expose an API in the app registration, request its scope (f.e. 'openid api://xxxxx/access') and set accessTokenAcceptedVersion to 2 in the manifest, so that the access token has the same issuer as the discovery document.
+
+    	callback_uri - enables login handled by the server itself: /origoserver/auth/login?returnTo=/path sends the user to the openID provider, which sends the user back to callback_uri, f.e. 'https://karta.xxx.se/origoserver/auth/callback'. The user is then kept in the session and sent back to returnTo, a path on this server. Must be registered as a redirect uri in the openID provider. Requires session.
+
     	The settings below are used where login is limited to members of an AD group (report-issues, matomoDashboard, dialogkarta and attachment). Members of nested groups count.
 
     	ad_url - url to the AD server, f.e. 'ldaps://ad.example.se'.
